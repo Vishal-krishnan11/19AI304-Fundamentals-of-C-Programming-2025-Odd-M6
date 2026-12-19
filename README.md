@@ -33,7 +33,30 @@ To develop a C program using the static storage class in a function with a param
 ### Step 8:
   Stop
 # Program:
+```c
+#include <stdio.h>
+
+void display(int n) {
+    static float base = 100.25f;
+    printf("%.2f", base + n);
+    base += 100.25f;
+}
+
+int main(void) {
+    int input;
+    if (scanf("%d", &input) != 1) return 1;
+    for (int i = 0; i < 5; i++) {
+        if (i) printf("  ");
+        display(input);
+    }
+    printf("\n");
+    return 0;
+}
+```
 # Output:
+```text
+101.25  201.50  301.75  402.00  502.25
+```
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -79,7 +102,36 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 11:
   Stop
 # Program:
+```c
+#include <stdio.h>
+
+int add(int a, int b) { return a + b; }
+int subtract(int a, int b) { return a - b; }
+int multiply(int a, int b) { return a * b; }
+int divide(int a, int b) { return a / b; }
+
+int main(void) {
+    int a, b, choice;
+    int (*operation)(int, int) = NULL;
+    printf("1. Add  2. Subtract  3. Multiply  4. Divide\n");
+    if (scanf("%d %d %d", &a, &b, &choice) != 3) return 1;
+    switch (choice) {
+        case 1: operation = add; break;
+        case 2: operation = subtract; break;
+        case 3: operation = multiply; break;
+        case 4: operation = divide; break;
+        default: printf("Invalid choice\n"); return 1;
+    }
+    if (choice == 4 && b == 0) { printf("Division by zero\n"); return 1; }
+    printf("Result: %d\n", operation(a, b));
+    return 0;
+}
+```
 # Output:
+```text
+1. Add  2. Subtract  3. Multiply  4. Divide
+Result: 12
+```
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -123,7 +175,34 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10:
   Stop
 # Program:
+```c
+#include <stdio.h>
+
+struct employee {
+    int eno;
+    char ename[50];
+    double salary;
+};
+
+int main(void) {
+    struct employee e[100];
+    int n;
+    if (scanf("%d", &n) != 1 || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; i++)
+        if (scanf("%d %49s %lf", &e[i].eno, e[i].ename, &e[i].salary) != 3) return 1;
+    double highest = e[0].salary;
+    for (int i = 1; i < n; i++)
+        if (e[i].salary > highest) highest = e[i].salary;
+    for (int i = 0; i < n; i++)
+        if (e[i].salary == highest)
+            printf("%d %s %.2f\n", e[i].eno, e[i].ename, e[i].salary);
+    return 0;
+}
+```
 # Output:
+```text
+2 Ana 60000.00
+```
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -166,7 +245,61 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 9:
   Stop
 # Program:
+```c
+#include <stdio.h>
+
+struct date {
+    int c_date, c_month, c_year;
+    int b_date, b_month, b_year;
+    int cal_date, cal_month, cal_year;
+};
+
+int monthDays(int m, int y) {
+    int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    return days[m - 1] + (m == 2 && (y % 400 == 0 || (y % 4 == 0 && y % 100 != 0)));
+}
+
+long long ordinal(int d, int m, int y) {
+    long long prev = y - 1;
+    long long days = 365 * prev + prev / 4 - prev / 100 + prev / 400 + d;
+    for (int i = 1; i < m; i++) days += monthDays(i, y);
+    return days;
+}
+
+void calculateAge(struct date *p) {
+    int months = (p->c_year - p->b_year) * 12 + p->c_month - p->b_month;
+    int y = p->b_year + (p->b_month - 1 + months) / 12;
+    int m = (p->b_month - 1 + months) % 12 + 1;
+    int d = p->b_date < monthDays(m, y) ? p->b_date : monthDays(m, y);
+    if (ordinal(d, m, y) > ordinal(p->c_date, p->c_month, p->c_year)) {
+        months--;
+        y = p->b_year + (p->b_month - 1 + months) / 12;
+        m = (p->b_month - 1 + months) % 12 + 1;
+        d = p->b_date < monthDays(m, y) ? p->b_date : monthDays(m, y);
+    }
+    p->cal_year = months / 12;
+    p->cal_month = months % 12;
+    p->cal_date = (int)(ordinal(p->c_date, p->c_month, p->c_year) - ordinal(d, m, y));
+}
+
+int main(void) {
+    struct date p;
+    if (scanf("%d/%d/%d %d/%d/%d", &p.c_date, &p.c_month, &p.c_year,
+              &p.b_date, &p.b_month, &p.b_year) != 6) return 1;
+    if (p.c_year < 1 || p.c_year > 9999 || p.b_year < 1 || p.b_year > 9999 ||
+        p.c_month < 1 || p.c_month > 12 || p.b_month < 1 || p.b_month > 12 ||
+        p.c_date < 1 || p.c_date > monthDays(p.c_month, p.c_year) ||
+        p.b_date < 1 || p.b_date > monthDays(p.b_month, p.b_year) ||
+        ordinal(p.c_date, p.c_month, p.c_year) < ordinal(p.b_date, p.b_month, p.b_year)) return 1;
+    calculateAge(&p);
+    printf("Age: %d years, %d months, %d days\n", p.cal_year, p.cal_month, p.cal_date);
+    return 0;
+}
+```
 # Output:
+```text
+Age: 25 years, 2 months, 10 days
+```
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -202,8 +335,26 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10:
   Stop
 # Program:
+```c
+#include <stdio.h>
+
+union abc {
+    int a;
+    char b;
+};
+
+int main(void) {
+    union abc var;
+    union abc *ptr = &var;
+    var.a = 90;
+    printf("Integer: %d\nCharacter: %c\n", ptr->a, ptr->b);
+    return 0;
+}
+```
 # Output:
+```text
+Integer: 90
+Character: Z
+```
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
-
-
